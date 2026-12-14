@@ -104,7 +104,7 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
 .hb .d{max-width:40ch;font-size:15px;color:#e2e4de;margin:14px 0 22px}
 .hb .loc{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:22px;font-size:13px;color:#d6d8d2}
 .hb .loc b{color:#fff;font-weight:500}
-.chip{position:absolute;left:var(--pad);bottom:clamp(20px,3vh,32px);display:flex;gap:12px;align-items:center;padding:9px 18px 9px 12px;border-radius:999px;background:rgba(19,21,19,.45);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .5s}
+.chip{position:absolute;left:var(--pad);bottom:clamp(20px,3vh,32px);display:flex;gap:12px;align-items:center;padding:0;text-shadow:0 1px 12px rgba(0,0,0,.6);font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .5s}
 .chip.on{opacity:1}
 .fin{position:absolute;inset:0;display:flex;align-items:center;opacity:0;visibility:hidden}
 .fin .wrap{width:100%}
@@ -309,11 +309,13 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
   </div>
 
   <style>
-  .inc{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-  .inc span{font-size:14px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
-  .inc span b{color:var(--bone);font-weight:500}
+  .inc{display:grid;grid-template-columns:2fr 1fr;gap:var(--gap);margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+  .inc h6{margin:0 0 8px;font-size:12px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:#7c807a}
+  .inc p{margin:0;font-size:15px;line-height:1.55;color:var(--bone)}
+  .inc p i{font-style:normal;color:#5d615b;margin:0 .45em}
+  @media(max-width:700px){.inc{grid-template-columns:1fr;gap:18px}}
   </style>
-  <div class="inc rv"><span><b>У ціні:</b> дрова для каміна</span><span>мангал</span><span>Wi‑Fi Starlink</span><span>фінальне прибирання</span><span><b>Окремо:</b> собака — 800 ₴ за весь період</span></div>
+  <div class="inc rv"><div><h6>У ціні</h6><p>Дрова для каміна<i>·</i>мангал<i>·</i>Wi‑Fi Starlink<i>·</i>фінальне прибирання</p></div><div><h6>Окремо</h6><p>Собака — 800 ₴ за весь період</p></div></div>
 </div></section>
 
 
@@ -355,7 +357,6 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
 <section class="sec" id="vidguky"><div class="wrap">
   <div class="g rv"><div class="lab"><span class="tag">Відгуки</span></div><div class="body"><h2 class="t">Що кажуть<br>гості</h2></div></div>
   <div class="rvw rv" id="rvw"></div>
-  <p class="demo-note rv">Демо-відгуки: сайт створено для портфоліо, тексти показують, як виглядатиме блок зі справжніми відгуками.</p>
 </div></section>
 
 
@@ -509,7 +510,7 @@ footer{border-top:1px solid var(--line);padding:56px 0 32px}
   </div>
   <p class="fbig" id="fbig" aria-label="Смерека"><span style="--i:0">С</span><span style="--i:1">М</span><span style="--i:2">Е</span><span style="--i:3">Р</span><span style="--i:4">Е</span><span style="--i:5">К</span><span style="--i:6">А</span></p>
   <div class="fmeta" aria-hidden="true"><span>48.37° N · 24.39° E</span><i></i><span>Поляниця · Карпати</span></div>
-  <div class="cr"><span>© 2026 Смерека. Оренда будинків у Поляниці.</span><span>Контакти зразкові · демо-проєкт</span></div>
+  <div class="cr"><span>© 2026 Смерека. Оренда будинків у Поляниці.</span><span>Демо-сайт для портфоліо: фото згенеровані ШІ, відгуки й контакти — зразкові</span></div>
 </div></footer>
 </div>
 
