@@ -583,9 +583,9 @@ function layout(){
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';drawn=-1}
 function pick(i){for(let k=0;k<N;k++){if(imgs[i-k])return imgs[i-k];if(imgs[i+k])return imgs[i+k]}return null}
 function draw(i){const im=pick(i);if(!im)return;const W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);drawn=i}
-const LITE=Math.min(innerWidth,innerHeight)<700;/* телефон: кожен 2-й кадр, удвічі менше трафіку */
-const order=[],seen=new Set();for(const s of (LITE?[8,4,2]:[8,4,2,1]))for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}
-if(LITE&&!seen.has(N-1))order.push(N-1);
+/* кожен 2-й кадр, покращений нейромережею до 1920 px (+ останній кадр) */
+const order=[],seen=new Set();for(const s of [8,4,2])for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}
+order.push(N-1);
 const GATE=30,ld=document.getElementById('ld'),ldB=document.getElementById('ldB'),ldP=document.getElementById('ldP');let open=false,q=0;
 function go(){if(open)return;open=true;ld.classList.add('done');layout()}
 function load(){if(q>=order.length)return;const i=order[q++],im=new Image();
