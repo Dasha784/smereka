@@ -106,14 +106,6 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
 .hb .loc b{color:#fff;font-weight:500}
 .chip{position:absolute;left:var(--pad);bottom:clamp(20px,3vh,32px);display:flex;gap:12px;align-items:center;padding:0;text-shadow:0 1px 12px rgba(0,0,0,.6);font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:0;transition:opacity .5s}
 .chip.on{opacity:1}
-.amb{position:absolute;inset:-12%;width:124%;height:124%;filter:blur(34px) saturate(1.1) brightness(.42);opacity:0;pointer-events:none;display:none}
-.port .amb{display:block}
-.chip .cn{color:rgba(238,236,230,.6);font-variant-numeric:tabular-nums}
-.chip .pr{display:block;width:72px;height:1px;background:rgba(238,236,230,.25);position:relative;margin-left:6px}
-.chip .pr b{position:absolute;left:0;top:0;bottom:0;width:0;background:#eeece6}
-.port .chip{bottom:auto;top:var(--ct,70%);right:var(--pad);font-size:13px;gap:14px}
-.port .chip .pr{flex:1;width:auto}
-.port .media{box-shadow:0 30px 80px rgba(0,0,0,.45)}
 
 .fin{position:absolute;inset:0;display:flex;align-items:center;opacity:0;visibility:hidden}
 .fin .wrap{width:100%}
@@ -125,10 +117,8 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
 .port .media{inset:auto 0 auto 0;top:var(--mt,30%);height:var(--mh,56vw)}
 .port .mtop,.port .mshade{display:none}
 .port .wm{color:var(--bone)}.port .wm .meta{color:var(--mute)}
-.port .finsh{background:linear-gradient(180deg,rgba(19,21,19,0) 60%,rgba(19,21,19,.55))}
-.port .fin{align-items:flex-start;padding-top:calc(var(--ct,70%) - 6px)}
-.port .fin h2{margin:12px 0 16px}
-@media(max-height:760px) and (max-width:600px){.port .fin .acts .btn+.btn{display:none}}
+.port .finsh{background:linear-gradient(180deg,rgba(19,21,19,0) 55%,var(--ink) 80%)}
+.port .fin{align-items:flex-end;padding-bottom:28px}
 </style>
 <div id="top"></div>
 <section id="film" aria-label="Відео-екскурсія будинком">
@@ -150,7 +140,7 @@ h2.t{font-size:clamp(40px,5.4vw,84px);text-transform:uppercase}
         <div class="loc"><span>Від <b>7 200 ₴</b> / ніч · весь будинок</span><span>Поляниця, 2,4 км до підйомників Буковеля</span></div>
       </div></div>
     </div>
-    <div class="chip" id="chip"><span class="cn" id="chipN">01 / 04</span><span id="chipT">Фасад і тераса</span><i class="pr"><b id="chipP"></b></i></div>
+    <div class="chip" id="chip"><span style="width:7px;height:7px;border-radius:50%;background:#cfe3d4"></span><span id="chipT">Фасад і тераса</span></div>
     <div class="finsh" id="finsh"></div>
     <div class="fin" id="fin"><div class="wrap">
       <span class="tag">Ви всередині</span>
@@ -584,37 +574,40 @@ footer{border-top:1px solid var(--line);padding:56px 0 32px}
 {
 /* ===== ВІДЕО ПРИ СКРОЛІ ===== */
 const N=240,film=document.getElementById('film'),st=document.getElementById('st'),media=document.getElementById('media'),cv=document.getElementById('cv'),cx=cv.getContext('2d');
-const hero=document.getElementById('hero'),wm=document.getElementById('wm'),mtop=document.getElementById('mtop'),msh=document.getElementById('msh'),fin=document.getElementById('fin'),finsh=document.getElementById('finsh'),chip=document.getElementById('chip'),chipT=document.getElementById('chipT'),chipN=document.getElementById('chipN'),chipP=document.getElementById('chipP'),nav=document.getElementById('nav');
+const hero=document.getElementById('hero'),wm=document.getElementById('wm'),mtop=document.getElementById('mtop'),msh=document.getElementById('msh'),fin=document.getElementById('fin'),finsh=document.getElementById('finsh'),chip=document.getElementById('chip'),chipT=document.getElementById('chipT'),nav=document.getElementById('nav');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const imgs=[];let cur=0,drawn=-1,got=0,portrait=false;
-let SET='';
 function layout(){
-  const W=innerWidth,H=st.clientHeight;portrait=false;
-  /* вертикальний екран: окремі вертикальні кадри (центр сцени, покращені нейромережею) на весь екран */
-  const want=W/H<1?'fp':'f';if(want!==SET){const first=!SET;SET=want;imgs.length=0;got=0;q=0;if(want==='fp')media.querySelector('img').src='fp/001.jpg';if(!first)for(let k=0;k<6;k++)load()}
+  const W=innerWidth,H=st.clientHeight;portrait=W/H<1.15;
+  st.classList.toggle('port',portrait);nav.classList.toggle('port',portrait);
+  if(portrait){const mh=Math.min(W*9/16*1.12,H*.5);st.style.setProperty('--mh',mh+'px');st.style.setProperty('--mt',(wm.offsetTop+wm.offsetHeight+18)+'px')}
   const d=devicePixelRatio||1;cv.width=Math.round(media.clientWidth*d);cv.height=Math.round(media.clientHeight*d);
   cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';drawn=-1}
-function pick(i){for(let k=0;k<N;k++){if(imgs[i-k])return imgs[i-k];if(imgs[i+k])return imgs[i+k]}return null}
-function draw(i){const im=pick(i);if(!im)return;const W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h);drawn=i}
+function blit(im,al){const W=cv.width,H=cv.height,s=Math.max(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;cx.globalAlpha=al;cx.drawImage(im,(W-w)/2,(H-h)/2,w,h)}
+/* плавне перетікання між сусідніми кадрами: без «сходинок», коли прокрутка зупиняється */
+function draw(c){let a=Math.floor(c),b=Math.ceil(c);while(a>0&&!imgs[a])a--;while(b<N-1&&!imgs[b])b++;
+  const A=imgs[a],B=imgs[b];if(!A&&!B)return;
+  if(!A||!B||a===b){blit(A||B,1)}else{blit(A,1);blit(B,(c-a)/(b-a))}
+  cx.globalAlpha=1;drawn=c}
 /* кожен 2-й кадр, покращений нейромережею до 1920 px (+ останній кадр) */
 const order=[],seen=new Set();for(const s of [8,4,2])for(let i=0;i<N;i+=s)if(!seen.has(i)){seen.add(i);order.push(i)}
 order.push(N-1);
 const GATE=30,ld=document.getElementById('ld'),ldB=document.getElementById('ldB'),ldP=document.getElementById('ldP');let open=false,q=0;
 function go(){if(open)return;open=true;ld.classList.add('done');layout()}
 function load(){if(q>=order.length)return;const i=order[q++],im=new Image();
-  im.onload=()=>{if(S!==SET)return;(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{imgs[i]=im;got++;if(!open){const p=Math.min(100,Math.round(got/GATE*100));ldB.style.width=p+'%';ldP.textContent=p+'%';if(got>=GATE)go()}if(Math.abs(i-cur)<9)drawn=-1;load()})};
-  im.onerror=()=>{got++;load()};const S=SET;im.src=S+'/'+String(i+1).padStart(3,'0')+'.jpg'}
-layout();for(let k=0;k<6;k++)load();setTimeout(go,8000);
+  im.onload=()=>{(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{imgs[i]=im;got++;if(!open){const p=Math.min(100,Math.round(got/GATE*100));ldB.style.width=p+'%';ldP.textContent=p+'%';if(got>=GATE)go()}if(Math.abs(i-cur)<12)drawn=-1;load()})};
+  im.onerror=()=>{got++;load()};im.src='f/'+String(i+1).padStart(3,'0')+'.jpg'}
+for(let k=0;k<6;k++)load();setTimeout(go,8000);
 const END=.8,ROOMS=[[0,'Фасад і тераса'],[65,'Вхід у будинок'],[95,'Кухня та їдальня'],[140,'Вітальня з каміном']].map(x=>[x[0]/(N-1)*END,x[1]]);
 function tick(){
   const r=film.getBoundingClientRect(),run=film.offsetHeight-innerHeight,p=Math.min(1,Math.max(0,-r.top/run));
-  const v=Math.min(1,p/END),t=v*(N-1);cur+=reduce?t-cur:(t-cur)*.18;if(Math.abs(t-cur)<.05)cur=t;
-  const f=Math.round(cur);if(f!==drawn)draw(f);
+  const v=Math.min(1,p/END),t=v*(N-1);cur+=reduce?t-cur:(t-cur)*.16;if(Math.abs(t-cur)<.01)cur=t;
+  const f=Math.round(cur*50)/50;if(f!==drawn)draw(f);
   const h=Math.max(0,1-p*9);hero.style.opacity=h;hero.style.visibility=h?'visible':'hidden';wm.style.transform='translateY('+(-p*300)+'px)';
   mtop.style.opacity=msh.style.opacity=h;
   const k=Math.min(1,Math.max(0,(p-END)/.08));fin.style.opacity=k;fin.style.visibility=k?'visible':'hidden';fin.style.transform='translateY('+((1-k)*24)+'px)';finsh.style.opacity=k;
   const ri=ROOMS.reduce((a,x,i)=>p>=x[0]?i:a,0);if(chipT.textContent!==ROOMS[ri][1])chipT.textContent=ROOMS[ri][1];
-  chip.classList.toggle('on',p>.1&&p<END);chipN.textContent='0'+(ri+1)+' / 0'+ROOMS.length;chipP.style.width=(v*100).toFixed(1)+'%';
+  chip.classList.toggle('on',p>.1&&p<END);
   const past=-r.top>run-10;nav.classList.toggle('solid',past||(p>.1&&!portrait));nav.classList.toggle('dark-ink',!portrait&&p<.1);nav.classList.toggle('show-lg',p>.12);
   requestAnimationFrame(tick)}
 addEventListener('resize',layout);layout();requestAnimationFrame(tick);
